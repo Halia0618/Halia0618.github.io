@@ -1,0 +1,524 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>小杰的OOT练</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: #f5f0eb;
+    min-height: 100vh;
+    padding: 24px;
+    color: #4a4a48;
+  }
+  .container { max-width: 1100px; margin: 0 auto; }
+
+  .app-header {
+    background: linear-gradient(135deg, #8fa88e, #7a9679);
+    border-radius: 16px;
+    padding: 28px 36px;
+    margin-bottom: 28px;
+    box-shadow: 0 4px 20px rgba(138,154,123,0.3);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .app-header h1 { color: #fcf9f4; font-size: 25px; font-weight: 700; letter-spacing: 1px; }
+  .app-header .subtitle { color: rgba(252,249,244,0.75); font-size: 14px; margin-top: 4px; }
+  .header-icon {
+    width: 44px; height: 44px; background: rgba(252,249,244,0.2);
+    border-radius: 12px; display: flex; align-items: center; justify-content: center;
+    font-size: 22px; flex-shrink: 0;
+  }
+
+  .card {
+    background: #faf7f2; border-radius: 14px; padding: 24px 28px; margin-bottom: 20px;
+    box-shadow: 0 2px 10px rgba(74,74,72,0.04); border: 1px solid #e6ddd2; transition: box-shadow 0.2s;
+  }
+  .card:hover { box-shadow: 0 4px 16px rgba(74,74,72,0.06); }
+  .card-header {
+    display: flex; align-items: center; gap: 10px; margin-bottom: 18px;
+    padding-bottom: 14px; border-bottom: 2px solid #e3ddd4;
+  }
+  .card-header h2 { font-size: 17px; font-weight: 700; color: #4a4a48; }
+  .card-header .badge {
+    background: #e3ddd4; color: #5a5a56; font-size: 12px; font-weight: 600;
+    padding: 2px 10px; border-radius: 20px; margin-left: auto;
+  }
+  .card-icon {
+    width: 32px; height: 32px; background: #e3ddd4; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center; font-size: 17px; flex-shrink: 0;
+  }
+  .card-icon.rose { background: #e4d4cd; }
+  .card-icon.sage { background: #d5e3d4; }
+  .card-icon.beige { background: #ece3d8; }
+
+  label { display: block; font-size: 13px; font-weight: 600; color: #5a5a56; margin-bottom: 6px; }
+  textarea, select, input[type="text"] {
+    width: 100%; padding: 10px 14px; border: 1.5px solid #ddd5ca; border-radius: 10px;
+    font-size: 14px; font-family: inherit; background: #fcfaf7; color: #4a4a48;
+    transition: border-color 0.2s, box-shadow 0.2s; outline: none;
+  }
+  textarea:focus, select:focus, input[type="text"]:focus {
+    border-color: #8fa88e; box-shadow: 0 0 0 3px rgba(143,168,142,0.15); background: #fcfaf7;
+  }
+  textarea { resize: vertical; min-height: 80px; line-height: 1.6; }
+  select {
+    cursor: pointer; appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238a8a86' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 12px center; padding-right: 36px;
+  }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 9px 20px; border: none; border-radius: 10px; font-size: 14px; font-weight: 600;
+    cursor: pointer; transition: all 0.2s; font-family: inherit; white-space: nowrap;
+  }
+  .btn-primary { background: #8fa88e; color: #fcf9f4; }
+  .btn-primary:hover { background: #7a9679; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(138,154,123,0.3); }
+  .btn-primary:active { transform: translateY(0); }
+  .btn-outline { background: transparent; color: #8fa88e; border: 1.5px solid #8fa88e; }
+  .btn-outline:hover { background: #eae6df; }
+  .btn-danger { background: #c4a494; color: #fff; }
+  .btn-danger:hover { background: #b89482; box-shadow: 0 4px 12px rgba(196,164,148,0.3); transform: translateY(-1px); }
+  .btn-sm { padding: 6px 12px; font-size: 12px; border-radius: 8px; }
+  .btn-icon {
+    width: 30px; height: 30px; padding: 0; border-radius: 8px;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: transparent; border: 1.5px solid transparent; color: #8a8a86;
+    cursor: pointer; transition: all 0.2s; font-size: 15px;
+  }
+  .btn-icon:hover { background: #f0ebe3; color: #8fa88e; border-color: #ddd5ca; }
+  .btn-icon.danger:hover { background: #f5ece8; color: #c4a494; border-color: #e4d4cd; }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important; box-shadow: none !important; }
+
+  .form-row { margin-bottom: 16px; }
+  .form-row:last-child { margin-bottom: 0; }
+  .form-actions { display: flex; gap: 10px; margin-top: 18px; align-items: center; }
+  .inline-flex { display: flex; gap: 10px; align-items: flex-start; }
+  .inline-flex textarea { flex: 1; }
+  .inline-flex .btn { margin-top: 0; align-self: stretch; }
+
+  .member-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; min-height: 36px; }
+  .member-tag {
+    display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; padding-right: 8px;
+    background: #e3ddd4; color: #5a5a56; border-radius: 8px; font-size: 13px; font-weight: 500; transition: all 0.2s;
+  }
+  .member-tag .remove-tag {
+    display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px;
+    border-radius: 50%; border: none; background: rgba(0,0,0,0.08); color: #6a6a66;
+    font-size: 12px; cursor: pointer; transition: all 0.15s; line-height: 1;
+  }
+  .member-tag .remove-tag:hover { background: #c9a9a6; color: #fcf9f4; }
+  .empty-tags { color: #b5b0a8; font-size: 13px; font-style: italic; }
+
+  .course-group { display: flex; gap: 10px; flex-wrap: wrap; }
+  .course-option { flex: 1; min-width: 100px; }
+  .course-option input { display: none; }
+  .course-label {
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    padding: 14px 16px; border: 2px solid #ddd5ca; border-radius: 12px; cursor: pointer;
+    transition: all 0.2s; text-align: center; font-size: 14px; font-weight: 500;
+    color: #8a8a86; background: #fcfaf7;
+  }
+  .course-label .course-emoji { font-size: 28px; line-height: 1; }
+  .course-option input:checked + .course-label {
+    border-color: #8fa88e; background: #f0ece6; color: #5a5a56;
+    box-shadow: 0 0 0 3px rgba(143,168,142,0.1);
+  }
+  .course-option input:checked + .course-label .course-emoji { transform: scale(1.1); }
+
+  .schedule-list { list-style: none; }
+  .schedule-item {
+    display: flex; align-items: center; gap: 12px; padding: 14px 16px;
+    border-radius: 12px; border: 1px solid #e6ddd2; margin-bottom: 8px;
+    transition: all 0.25s; background: #faf7f2;
+  }
+  .schedule-item:hover { border-color: #d5cec2; background: #f6f1eb; }
+  .schedule-item.editing {
+    border-color: #8fa88e; background: #f3efe9;
+    box-shadow: 0 0 0 2px rgba(143,168,142,0.15);
+  }
+  .schedule-item.completed { background: #f0ece6; border-color: #ddd5ca; opacity: 0.7; }
+  .schedule-item.completed .time-block,
+  .schedule-item.completed .schedule-member,
+  .schedule-item.completed .schedule-course {
+    text-decoration: line-through; color: #aaa6a0;
+  }
+  .schedule-item .checkbox-wrap { flex-shrink: 0; }
+  .schedule-item input[type="checkbox"] { width: 20px; height: 20px; accent-color: #8fa88e; cursor: pointer; border-radius: 4px; }
+  .time-block {
+    flex-shrink: 0; font-size: 14px; font-weight: 700; color: #4a4a48;
+    min-width: 95px; padding: 4px 10px; background: #eae6df; border-radius: 6px; text-align: center;
+  }
+  .schedule-member { flex: 0 0 auto; font-size: 14px; font-weight: 600; color: #4a4a48; min-width: 60px; }
+  .schedule-course { flex: 1; font-size: 13px; color: #8a8a86; }
+  .schedule-course .course-badge { display: inline-block; padding: 2px 10px; border-radius: 12px; font-size: 12px; font-weight: 500; }
+  .course-badge.pilates { background: #d5e3d4; color: #5a7a59; }
+  .course-badge.stress-relief { background: #d4e0e3; color: #597a7c; }
+  .course-badge.pt { background: #e4d4cd; color: #7c5a54; }
+  .schedule-actions { display: flex; gap: 4px; flex-shrink: 0; }
+
+  .schedule-item .edit-select {
+    padding: 5px 28px 5px 10px; border: 1.5px solid #8fa88e; border-radius: 8px;
+    font-size: 13px; font-family: inherit; background: #fcfaf7; color: #4a4a48;
+    outline: none; cursor: pointer; appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%238a8a86' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 8px center; min-width: 0;
+  }
+  .edit-member-select { min-width: 70px; }
+  .edit-course-select { min-width: 75px; }
+  .edit-time-select { min-width: 120px; }
+  .btn-icon.save { color: #8fa88e; border-color: #8fa88e; }
+  .btn-icon.save:hover { background: #d5e3d4; color: #5a7a59; }
+  .btn-icon.cancel:hover { background: #f0ebe3; color: #4a4a48; border-color: #ddd5ca; }
+
+  .empty-schedule { text-align: center; padding: 48px 20px; color: #b5b0a8; }
+  .empty-schedule .empty-icon { font-size: 48px; margin-bottom: 12px; opacity: 0.5; }
+  .empty-schedule p { font-size: 14px; }
+
+  .toast {
+    position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%) translateY(100px);
+    background: #4a4a48; color: #fcf9f4; padding: 12px 24px; border-radius: 10px;
+    font-size: 14px; font-weight: 500; opacity: 0; transition: all 0.3s ease;
+    z-index: 1000; pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .toast.success { background: #7a9679; }
+  .toast.warning { background: #c9b2a8; }
+  .toast.info { background: #8a9aa8; }
+
+  .schedule-stats { display: flex; gap: 16px; margin-top: 16px; padding-top: 16px; border-top: 1px solid #e3ddd4; font-size: 13px; color: #8a8a86; }
+  .schedule-stats span { display: flex; align-items: center; gap: 4px; }
+  .schedule-stats .num { font-weight: 700; color: #4a4a48; }
+  .schedule-stats .num.done { color: #7a9679; }
+  .schedule-stats .num.pending { color: #c9b2a8; }
+
+  @media (max-width: 640px) {
+    body { padding: 12px; }
+    .card { padding: 16px 18px; }
+    .app-header { padding: 20px 22px; flex-direction: column; text-align: center; }
+    .app-header h1 { font-size: 22px; }
+    .course-group { flex-direction: column; }
+    .course-option { min-width: auto; }
+    .inline-flex { flex-direction: column; }
+    .schedule-item { flex-wrap: wrap; gap: 8px; padding: 12px; }
+    .time-block { min-width: 80px; font-size: 13px; }
+    .schedule-member { min-width: 50px; }
+    .schedule-actions { margin-left: auto; }
+    .form-actions { flex-direction: column; }
+    .form-actions .btn { width: 100%; }
+    .schedule-item .edit-select { font-size: 12px; padding: 4px 24px 4px 8px; }
+    .edit-time-select { min-width: 100px; }
+  }
+  @media (min-width: 768px) {
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .two-col .card { margin-bottom: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header class="app-header">
+    <div class="header-icon">&#x1F3CB;&#xFE0F;</div>
+    <div>
+      <h1>小杰的OOT练</h1>
+      <div class="subtitle">今日课程安排</div>
+    </div>
+  </header>
+
+  <div class="two-col">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon beige">&#x1F465;</div>
+        <h2>会员管理</h2>
+        <span class="badge" id="memberCount">0 人</span>
+      </div>
+      <div class="form-row">
+        <label for="memberInput">批量添加会员（每行一个名字）</label>
+        <div class="inline-flex">
+          <textarea id="memberInput" placeholder="张三" rows="3"></textarea>
+          <button class="btn btn-primary" onclick="addMembers()">添加</button>
+        </div>
+      </div>
+      <div class="member-tags" id="memberTags">
+        <span class="empty-tags">暂无会员，请在上方添加</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon sage">&#x2795;</div>
+        <h2>添加预约</h2>
+      </div>
+      <div class="form-row">
+        <label for="memberSelect">选择会员</label>
+        <select id="memberSelect"><option value="">— 请先添加会员 —</option></select>
+      </div>
+      <div class="form-row">
+        <label>选择课程</label>
+        <div class="course-group">
+          <label class="course-option">
+            <input type="radio" name="course" value="pilates">
+            <span class="course-label"><span class="course-emoji">&#x1F4AA;</span>普拉提</span>
+          </label>
+          <label class="course-option">
+            <input type="radio" name="course" value="stress-relief">
+            <span class="course-label"><span class="course-emoji">&#x1F343;</span>舒压</span>
+          </label>
+          <label class="course-option">
+            <input type="radio" name="course" value="pt">
+            <span class="course-label"><span class="course-emoji">&#x1F525;</span>PT</span>
+          </label>
+        </div>
+      </div>
+      <div class="form-row">
+        <label for="timeSelect">选择时间</label>
+        <select id="timeSelect"><option value="">— 请选择时间段 —</option></select>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-primary" id="addBtn" onclick="handleSubmit()" style="flex:1;">&#x2795; 添加到今日安排</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card full-width-card">
+    <div class="card-header">
+      <div class="card-icon rose">&#x1F4C5;</div>
+      <h2>今日安排</h2>
+      <span class="badge" id="bookingCount">0 项</span>
+    </div>
+    <div class="schedule-list" id="scheduleList">
+      <div class="empty-schedule">
+        <div class="empty-icon">&#x1F4CB;</div>
+        <p>今日暂无安排</p>
+        <p style="font-size:12px; color:#c5c0b8; margin-top:4px;">添加会员和预约后，安排会显示在这里</p>
+      </div>
+    </div>
+    <div class="schedule-stats" id="scheduleStats" style="display:none;">
+      <span>总计：<span class="num" id="totalCount">0</span></span>
+      <span>已完成：<span class="num done" id="doneCount">0</span></span>
+      <span>待完成：<span class="num pending" id="pendingCount">0</span></span>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+  const COURSES = [
+    { id: 'pilates', label: '普拉提' },
+    { id: 'stress-relief', label: '舒压' },
+    { id: 'pt', label: 'PT' }
+  ];
+  const STORAGE_KEY = 'coach_booking_system_v2';
+  let state = { members: [], bookings: [], inlineEditId: null };
+
+  function getTimeSlots() {
+    const slots = [];
+    for (let h = 10; h <= 21; h++) {
+      for (let m = 0; m < 60; m += 30) {
+        const endH = h + 1, endM = m;
+        if (endH > 22 || (endH === 22 && endM > 0)) break;
+        const start = `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}`;
+        const end = `${String(endH).padStart(2,'0')}:${String(endM).padStart(2,'0')}`;
+        slots.push({ start, end, label: `${start}-${end}` });
+      }
+    }
+    return slots;
+  }
+
+  function loadState() {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const p = JSON.parse(saved);
+        state.members = p.members || [];
+        state.bookings = p.bookings || [];
+        state.inlineEditId = null;
+      }
+    } catch(e) {}
+  }
+  function saveState() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ members: state.members, bookings: state.bookings }));
+  }
+
+  let toastTimer = null;
+  function showToast(msg, type) {
+    const el = document.getElementById('toast');
+    el.textContent = msg; el.className = 'toast';
+    if (type) el.classList.add(type);
+    clearTimeout(toastTimer); void el.offsetWidth; el.classList.add('show');
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+
+  function escapeHtml(s) {
+    const d = document.createElement('div'); d.textContent = s; return d.innerHTML;
+  }
+
+  function renderMembers() {
+    const tags = document.getElementById('memberTags');
+    const sel = document.getElementById('memberSelect');
+    document.getElementById('memberCount').textContent = `${state.members.length} 人`;
+    if (!state.members.length) {
+      tags.innerHTML = '<span class="empty-tags">暂无会员，请在上方添加</span>';
+    } else {
+      tags.innerHTML = state.members.map(n =>
+        `<span class="member-tag">${escapeHtml(n)}<button class="remove-tag" onclick="removeMember('${escapeHtml(n)}')">&#x2716;</button></span>`
+      ).join('');
+    }
+    sel.innerHTML = '<option value="">— 请选择会员 —</option>' +
+      state.members.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
+  }
+
+  function renderTimeSlots() {
+    const sel = document.getElementById('timeSelect');
+    sel.innerHTML = '<option value="">— 请选择时间段 —</option>' +
+      getTimeSlots().map(s => `<option value="${s.start}|${s.end}">${s.label}</option>`).join('');
+  }
+
+  function renderBookings() {
+    const list = document.getElementById('scheduleList');
+    const count = document.getElementById('bookingCount');
+    const timeSlots = getTimeSlots();
+
+    if (!state.bookings.length) {
+      list.innerHTML = `<div class="empty-schedule"><div class="empty-icon">&#x1F4CB;</div><p>今日暂无安排</p><p style="font-size:12px;color:#c5c0b8;margin-top:4px;">添加会员和预约后，安排会显示在这里</p></div>`;
+      document.getElementById('scheduleStats').style.display = 'none';
+      count.textContent = '0 项'; return;
+    }
+
+    const sorted = [...state.bookings].sort((a,b) => a.start !== b.start ? a.start.localeCompare(b.start) : a.member.localeCompare(b.member));
+    const courseMap = {}; COURSES.forEach(c => courseMap[c.id] = c.label);
+
+    const items = sorted.map(b => {
+      if (b.id === state.inlineEditId) {
+        const mOpts = state.members.map(m => `<option value="${escapeHtml(m)}" ${m===b.member?'selected':''}>${escapeHtml(m)}</option>`).join('');
+        const cOpts = COURSES.map(c => `<option value="${c.id}" ${c.id===b.course?'selected':''}>${c.label}</option>`).join('');
+        const tOpts = timeSlots.map(s => `<option value="${s.start}|${s.end}" ${s.start===b.start&&s.end===b.end?'selected':''}>${s.label}</option>`).join('');
+        return `<div class="schedule-item editing" data-id="${b.id}">
+          <div class="checkbox-wrap"><input type="checkbox" disabled ${b.completed?'checked':''}></div>
+          <select class="edit-select edit-time-select" id="editTime_${b.id}">${tOpts}</select>
+          <select class="edit-select edit-member-select" id="editMember_${b.id}">${mOpts}</select>
+          <select class="edit-select edit-course-select" id="editCourse_${b.id}">${cOpts}</select>
+          <div class="schedule-actions">
+            <button class="btn-icon save" onclick="saveInlineEdit(${b.id})" title="保存">&#x2714;</button>
+            <button class="btn-icon cancel" onclick="cancelInlineEdit()" title="取消">&#x2716;</button>
+          </div>
+        </div>`;
+      }
+      const cl = courseMap[b.course]||b.course;
+      return `<div class="schedule-item ${b.completed?'completed':''}" data-id="${b.id}">
+        <div class="checkbox-wrap"><input type="checkbox" ${b.completed?'checked':''} onchange="toggleCompleted(${b.id})"></div>
+        <div class="time-block">${b.start}-${b.end}</div>
+        <div class="schedule-member">${escapeHtml(b.member)}</div>
+        <div class="schedule-course"><span class="course-badge ${b.course}">${cl}</span></div>
+        <div class="schedule-actions">
+          <button class="btn-icon" onclick="startInlineEdit(${b.id})" title="编辑">&#x270F;</button>
+          <button class="btn-icon danger" onclick="deleteBooking(${b.id})" title="删除">&#x1F5D1;</button>
+        </div>
+      </div>`;
+    }).join('');
+    list.innerHTML = items;
+
+    const total = state.bookings.length, done = state.bookings.filter(b=>b.completed).length;
+    document.getElementById('totalCount').textContent = total;
+    document.getElementById('doneCount').textContent = done;
+    document.getElementById('pendingCount').textContent = total - done;
+    document.getElementById('scheduleStats').style.display = 'flex';
+    count.textContent = `${total} 项`;
+  }
+
+  function resetForm() {
+    document.getElementById('memberSelect').value = '';
+    document.querySelectorAll('input[name="course"]').forEach(r=>r.checked=false);
+    document.getElementById('timeSelect').value = '';
+    document.getElementById('addBtn').innerHTML = '&#x2795; 添加到今日安排';
+  }
+
+  function addMembers() {
+    const raw = document.getElementById('memberInput').value.trim();
+    if (!raw) { showToast('请输入会员名字', 'warning'); return; }
+    const names = raw.split('\n').map(s=>s.trim()).filter(s=>s);
+    if (!names.length) { showToast('请输入有效的名字', 'warning'); return; }
+    let added = 0;
+    names.forEach(n => { if (!state.members.includes(n)) { state.members.push(n); added++; } });
+    if (!added) showToast('这些会员已经存在', 'warning');
+    else showToast(`成功添加 ${added} 位会员`, 'success');
+    state.members.sort((a,b)=>a.localeCompare(b,'zh'));
+    document.getElementById('memberInput').value = '';
+    saveState(); renderMembers();
+  }
+
+  function removeMember(name) {
+    if (state.bookings.some(b=>b.member===name) && !confirm(`「${name}」有预约记录，确定要移除吗？`)) return;
+    state.members = state.members.filter(m=>m!==name);
+    state.bookings = state.bookings.filter(b=>b.member!==name);
+    if (state.inlineEditId !== null && !state.bookings.some(b=>b.id===state.inlineEditId)) state.inlineEditId = null;
+    saveState(); renderAll(); showToast(`已移除 ${name}`, 'info');
+  }
+
+  function handleSubmit() { addBooking(); }
+
+  function addBooking() {
+    const member = document.getElementById('memberSelect').value;
+    const courseRadio = document.querySelector('input[name="course"]:checked');
+    const timeVal = document.getElementById('timeSelect').value;
+    if (!member) { showToast('请选择会员', 'warning'); return; }
+    if (!courseRadio) { showToast('请选择课程', 'warning'); return; }
+    if (!timeVal) { showToast('请选择时间段', 'warning'); return; }
+    const [start, end] = timeVal.split('|');
+    if (state.bookings.some(b=>!b.completed && b.start===start && b.end===end)) {
+      showToast('该时间段已有预约，请选择其他时间', 'warning'); return;
+    }
+    const id = Date.now() + Math.floor(Math.random()*1000);
+    state.bookings.push({ id, member, course: courseRadio.value, start, end, completed: false });
+    saveState(); resetForm(); renderAll(); showToast('预约已添加', 'success');
+  }
+
+  function startInlineEdit(id) {
+    if (!state.bookings.find(b=>b.id===id)) return;
+    state.inlineEditId = id; renderBookings();
+  }
+
+  function saveInlineEdit(id) {
+    const member = document.getElementById(`editMember_${id}`).value;
+    const course = document.getElementById(`editCourse_${id}`).value;
+    const timeVal = document.getElementById(`editTime_${id}`).value;
+    if (!member || !course || !timeVal) { showToast('请填写完整信息', 'warning'); return; }
+    const [start, end] = timeVal.split('|');
+    if (state.bookings.some(b=>b.id!==id && !b.completed && b.start===start && b.end===end)) {
+      showToast('该时间段已有其他预约', 'warning'); return;
+    }
+    const idx = state.bookings.findIndex(b=>b.id===id);
+    if (idx===-1) return;
+    state.bookings[idx] = { ...state.bookings[idx], member, course, start, end };
+    state.inlineEditId = null;
+    saveState(); renderAll(); showToast('预约已更新', 'success');
+  }
+
+  function cancelInlineEdit() { state.inlineEditId = null; renderBookings(); showToast('已取消编辑', 'info'); }
+
+  function deleteBooking(id) {
+    const b = state.bookings.find(b=>b.id===id);
+    if (!b || !confirm(`确定要删除 ${b.member} 的 ${b.start}-${b.end} 预约吗？`)) return;
+    state.bookings = state.bookings.filter(b=>b.id!==id);
+    if (state.inlineEditId===id) state.inlineEditId = null;
+    saveState(); renderAll(); showToast('预约已删除', 'info');
+  }
+
+  function toggleCompleted(id) {
+    if (state.inlineEditId!==null && state.inlineEditId!==id) state.inlineEditId=null;
+    const b = state.bookings.find(b=>b.id===id);
+    if (!b) return;
+    b.completed = !b.completed; saveState(); renderBookings();
+    if (b.completed) showToast(`${b.member} — ${b.start}-${b.end} 已完成`, 'success');
+  }
+
+  function renderAll() { renderMembers(); renderBookings(); }
+
+  loadState(); renderTimeSlots(); renderAll();
+</script>
+</body>
+</html>
